@@ -15,7 +15,7 @@ function Sidebar() {
     ...baseLinkStyle,
     background: isActive ? "rgba(130, 106, 236, 0.28)" : baseLinkStyle.background,
     border: isActive ? "1px solid rgba(141, 121, 245, 0.7)" : baseLinkStyle.border,
-    boxShadow: isActive ? "0 0 0 2px rgba(130, 106, 236, 0.22)" : "none",
+    boxShadow: isActive ? "0 0 0 2px rgba(151, 128, 253, 0.22)" : "none",
     color: isActive ? "#ffffff" : baseLinkStyle.color,
   });
 
