@@ -35,6 +35,19 @@ function Login() {
   const passwordColor =
     passwordPercent >= 75 ? "#31d0aa" : passwordPercent >= 40 ? "#ffd166" : "#ff6b6b";
 
+  const getSafeStorage = () => {
+    if (typeof window === "undefined") return null;
+    try {
+      const storage = window.localStorage;
+      const testKey = "__storage_test__";
+      storage.setItem(testKey, "1");
+      storage.removeItem(testKey);
+      return storage;
+    } catch {
+      return null;
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -78,35 +91,41 @@ function Login() {
 
     setIsSubmitting(true);
     setTimeout(() => {
-  setAuthWithExpiry("true"); // later: setAuthWithExpiry(res.data.access_token)
+      setAuthWithExpiry("true"); // later: setAuthWithExpiry(res.data.access_token)
 
-  // Optional: schedule auto-clear even if user stays on /home
-  const expiry = Number(localStorage.getItem("tokenExpiry"));
-  const msLeft = expiry - Date.now();
+      // Optional: schedule auto-clear even if user stays on /home
+      const storage = getSafeStorage();
+      const expiry = Number(storage?.getItem("tokenExpiry"));
+      const msLeft = expiry - Date.now();
 
-  window.__logoutTimer && clearTimeout(window.__logoutTimer);
-  if (Number.isFinite(expiry)) {
-    window.__logoutTimer = setTimeout(() => {
-      localStorage.removeItem("token");
-      localStorage.removeItem("tokenExpiry");
-      // if you also use refreshToken later, remove it too
-      localStorage.removeItem("refreshToken");
-      window.location.href = "/login"; // force redirect
-    }, Math.max(0, msLeft));
-  }
+      if (typeof window !== "undefined") {
+        window.__logoutTimer && clearTimeout(window.__logoutTimer);
+        if (Number.isFinite(expiry)) {
+          window.__logoutTimer = setTimeout(() => {
+            const safeStorage = getSafeStorage();
+            safeStorage?.removeItem("token");
+            safeStorage?.removeItem("tokenExpiry");
+            // if you also use refreshToken later, remove it too
+            safeStorage?.removeItem("refreshToken");
+            window.location.href = "/login"; // force redirect
+          }, Math.max(0, msLeft));
+        }
+      }
 
-  navigate("/home", { replace: true });
-}, 650);
+      navigate("/home", { replace: true });
+    }, 650);
 
   };
 
   const ONE_MIN = 1 * 60 * 1000;
 
-const setAuthWithExpiry = (tokenValue) => {
-  const expiry = Date.now() + ONE_MIN;
-  localStorage.setItem("token", tokenValue);           // "true" (dummy) or JWT later
-  localStorage.setItem("tokenExpiry", String(expiry)); // timestamp
-};
+  const setAuthWithExpiry = (tokenValue) => {
+    const storage = getSafeStorage();
+    if (!storage) return;
+    const expiry = Date.now() + ONE_MIN;
+    storage.setItem("token", tokenValue); // "true" (dummy) or JWT later
+    storage.setItem("tokenExpiry", String(expiry)); // timestamp
+  };
 
 
   const inputStyle = (fieldName, hasError) => ({

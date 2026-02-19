@@ -15,15 +15,32 @@ const FOOTER_HEIGHT = 50;
 const APP_BG =
   "radial-gradient(circle at top right, rgba(130, 106, 236, 0.16), transparent 40%), radial-gradient(circle at bottom left, rgba(0, 213, 255, 0.10), transparent 45%), #111111";
 
+function getSafeStorage() {
+  if (typeof window === "undefined") return null;
+  try {
+    const storage = window.localStorage;
+    const testKey = "__storage_test__";
+    storage.setItem(testKey, "1");
+    storage.removeItem(testKey);
+    return storage;
+  } catch {
+    return null;
+  }
+}
+
 function clearAuth() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("tokenExpiry");
-  localStorage.removeItem("refreshToken");
+  const storage = getSafeStorage();
+  if (!storage) return;
+  storage.removeItem("token");
+  storage.removeItem("tokenExpiry");
+  storage.removeItem("refreshToken");
 }
 
 function isTokenValid() {
-  const token = localStorage.getItem("token");
-  const expiryRaw = localStorage.getItem("tokenExpiry");
+  const storage = getSafeStorage();
+  if (!storage) return false;
+  const token = storage.getItem("token");
+  const expiryRaw = storage.getItem("tokenExpiry");
   const expiry = Number(expiryRaw);
 
   if (!token || !Number.isFinite(expiry) || Date.now() >= expiry) {
